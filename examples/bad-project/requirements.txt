@@ -1,0 +1,8 @@
+# Example project with planted mistakes (for testing VibeCheck)
+requests==2.31.0
+reqeusts==2.31.0          # lookalike of "requests"
+Django>=4.2,<5.0
+fastapi-smart-cache-pro>=0.3   # probably made up by an AI
+uvicorn[standard]>=0.30 ; python_version >= "3.9"
+-r other-requirements.txt
+git+https://github.com/example/somelib.git

@@ -1,0 +1,14 @@
+{
+  "name": "bad-project",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "express": "^4.19.2",
+    "expresss": "^1.0.0",
+    "react-auth-magic-helper-pro": "^2.1.0",
+    "local-utils": "file:../local-utils"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0"
+  }
+}
