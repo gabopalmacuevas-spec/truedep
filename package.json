@@ -4,7 +4,10 @@
   "description": "Catch hallucinated packages, lookalike packages and leaked secrets in AI-written code.",
   "type": "module",
   "bin": { "vibecheck": "bin/cli.js" },
-  "scripts": { "test": "node --test" },
+  "scripts": {
+    "test": "node --test",
+    "update-popular": "node scripts/update-popular.js"
+  },
   "license": "MIT",
   "private": true
 }

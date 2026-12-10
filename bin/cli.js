@@ -7,6 +7,7 @@ import { weeklyDownloads } from '../src/registry/downloads.js';
 import { mapLimit } from '../src/registry/limit.js';
 import { checkExists } from '../src/checks/exists.js';
 import { checkSuspicious } from '../src/checks/suspicious.js';
+import { checkLookalike } from '../src/checks/lookalike.js';
 
 const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 const args = process.argv.slice(2);
@@ -57,6 +58,9 @@ for (const d of deps) {
   const { info, downloads: weekly } = infoFor.get(d);
   const existsFinding = checkExists(d, info);
   const findings = existsFinding ? [existsFinding] : checkSuspicious(d, info, weekly);
+  // A lookalike name is worse when the package also looks suspicious in other ways.
+  const lookalike = checkLookalike(d, weekly, { alsoSuspicious: !existsFinding && findings.length > 0 });
+  if (lookalike) findings.push(lookalike);
   highFindings += findings.filter((f) => f.level === 'high').length;
 
   let status = 'OK';
