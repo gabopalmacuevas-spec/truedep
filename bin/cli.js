@@ -3,7 +3,10 @@ import { readFileSync, existsSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { findDependencies } from '../src/parse/index.js';
 import { lookupAll } from '../src/registry/index.js';
+import { weeklyDownloads } from '../src/registry/downloads.js';
+import { mapLimit } from '../src/registry/limit.js';
 import { checkExists } from '../src/checks/exists.js';
+import { checkSuspicious } from '../src/checks/suspicious.js';
 
 const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 const args = process.argv.slice(2);
@@ -35,10 +38,15 @@ if (files.length === 0) {
 
 const toCheck = deps.filter((d) => d.fromRegistry);
 console.log(`VibeCheck: checking ${toCheck.length} packages from ${files.join(', ')} against npm and PyPI...\n`);
-const infos = await lookupAll(toCheck);
-const infoFor = new Map(toCheck.map((d, i) => [d, infos[i]]));
 
-const counts = { ok: 0, missing: 0, error: 0, skipped: 0 };
+// 1. Ask the registries about every package. 2. Get download counts for the ones that exist.
+const infos = await lookupAll(toCheck);
+const downloads = await mapLimit(toCheck, (d, i) => (infos[i].status === 'exists' ? weeklyDownloads(d) : null));
+const infoFor = new Map(toCheck.map((d, i) => [d, { info: infos[i], downloads: downloads[i] }]));
+
+const counts = { ok: 0, missing: 0, warn: 0, error: 0, skipped: 0 };
+let highFindings = 0;
+
 for (const d of deps) {
   const label = `[${d.ecosystem}] ${d.name} ${d.spec}`;
   if (!d.fromRegistry) {
@@ -46,18 +54,23 @@ for (const d of deps) {
     console.log(`  SKIPPED  ${label}  (not from a registry)`);
     continue;
   }
-  const finding = checkExists(d, infoFor.get(d));
-  if (!finding) {
-    counts.ok++;
-    console.log(`  OK       ${label}`);
-  } else if (finding.id === 'missing-package') {
-    counts.missing++;
-    console.log(`  MISSING  ${label}  <- ${finding.message}`);
-  } else {
-    counts.error++;
-    console.log(`  ERROR    ${label}  <- ${finding.message}`);
-  }
+  const { info, downloads: weekly } = infoFor.get(d);
+  const existsFinding = checkExists(d, info);
+  const findings = existsFinding ? [existsFinding] : checkSuspicious(d, info, weekly);
+  highFindings += findings.filter((f) => f.level === 'high').length;
+
+  let status = 'OK';
+  if (existsFinding?.id === 'missing-package') status = 'MISSING';
+  else if (existsFinding) status = 'ERROR';
+  else if (findings.length > 0) status = 'WARN';
+  counts[status === 'OK' ? 'ok' : status.toLowerCase()]++;
+
+  console.log(`  ${status.padEnd(8)} ${label}`);
+  for (const f of findings) console.log(`             - [${f.level}] ${f.message}`);
 }
 
-console.log(`\nSummary: ${counts.ok} OK, ${counts.missing} missing, ${counts.error} could not be checked, ${counts.skipped} skipped`);
-process.exit(counts.missing > 0 ? 1 : 0);
+console.log(
+  `\nSummary: ${counts.ok} OK, ${counts.missing} missing, ${counts.warn} with warnings, ` +
+    `${counts.error} could not be checked, ${counts.skipped} skipped`,
+);
+process.exit(highFindings > 0 ? 1 : 0);
