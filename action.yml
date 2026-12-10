@@ -1,0 +1,42 @@
+name: VibeCheck
+description: Catch made-up packages, lookalike packages and leaked secrets in AI-written code.
+branding:
+  icon: shield
+  color: purple
+
+inputs:
+  path:
+    description: Folder to scan, relative to the repository root.
+    default: '.'
+  fail-on:
+    description: 'When to fail the check: high (default), medium, or never.'
+    default: high
+  offline:
+    description: 'Set to "true" to skip the npm and PyPI lookups.'
+    default: 'false'
+
+runs:
+  using: composite
+  steps:
+    - name: Run VibeCheck
+      shell: bash
+      # Inputs are passed as environment variables, never pasted into the script,
+      # so a strange folder name cannot inject shell commands.
+      env:
+        VC_PATH: ${{ inputs.path }}
+        VC_FAIL_ON: ${{ inputs.fail-on }}
+        VC_OFFLINE: ${{ inputs.offline }}
+      run: |
+        if ! node -e "process.exit(Number(process.versions.node.split('.')[0]) >= 20 ? 0 : 1)" 2>/dev/null; then
+          echo "VibeCheck needs Node.js 20 or newer. Add actions/setup-node before this step."
+          exit 2
+        fi
+        args=("$VC_PATH" --fail-on "$VC_FAIL_ON")
+        if [ "$VC_OFFLINE" = "true" ]; then args+=(--offline); fi
+        report="$RUNNER_TEMP/vibecheck-report.txt"
+        set +e
+        node "$GITHUB_ACTION_PATH/bin/cli.js" "${args[@]}" | tee "$report"
+        code=${PIPESTATUS[0]}
+        set -e
+        { echo '## VibeCheck report'; echo '```'; cat "$report"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+        exit "$code"

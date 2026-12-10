@@ -1,9 +1,12 @@
 {
   "name": "vibecheck-cli",
   "version": "0.1.0",
-  "description": "Catch hallucinated packages, lookalike packages and leaked secrets in AI-written code.",
+  "description": "Catch made-up packages, lookalike packages and leaked secrets in AI-written code.",
   "type": "module",
   "bin": { "vibecheck": "bin/cli.js" },
+  "files": ["bin/", "src/", "data/"],
+  "engines": { "node": ">=20" },
+  "keywords": ["security", "slopsquatting", "typosquatting", "supply-chain", "hallucination", "npm", "pypi", "secrets", "ai", "cli"],
   "scripts": {
     "test": "node --test",
     "update-popular": "node scripts/update-popular.js"
