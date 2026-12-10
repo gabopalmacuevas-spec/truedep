@@ -64,6 +64,38 @@ npx vibecheck-cli --help
 
 To silence a line on purpose (for example a fake key in a test), add the comment `vibecheck:ignore` on that line.
 
+## Check before you install
+
+The dangerous moment is when an AI assistant types `npm install <made-up name>`. Ask VibeCheck first:
+
+```
+npx vibecheck-cli check expresss               # npm package
+npx vibecheck-cli check --pypi reqeusts        # Python package
+npx vibecheck-cli check react pypi:requests    # both at once
+```
+
+## Use it with Claude Code (automatic check before every install)
+
+VibeCheck can run as a Claude Code hook. Before Claude runs a command such as `npm install x`, `pip install x`,
+`npx x` or `uv add x`, VibeCheck checks those packages. If one is high risk (it does not exist, or it is a
+suspicious lookalike of a popular package), the command is blocked and Claude is told why.
+
+Install VibeCheck once with `npm install -g vibecheck-cli`, then add this to `.claude/settings.json` in your
+project (or `~/.claude/settings.json` for all your projects):
+
+```json
+{
+  "hooks": {
+    "PreToolUse": [
+      { "matcher": "Bash|PowerShell", "hooks": [{ "type": "command", "command": "vibecheck hook" }] }
+    ]
+  }
+}
+```
+
+Commands that install nothing pass in a fraction of a second, without any network request.
+If npm or PyPI cannot be reached, nothing is blocked.
+
 ## Use it in GitHub Actions
 
 Add `.github/workflows/vibecheck.yml` to your repository:

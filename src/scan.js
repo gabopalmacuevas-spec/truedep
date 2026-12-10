@@ -1,4 +1,4 @@
-// Runs every VibeCheck check on one folder and returns the results as plain data.
+// Runs VibeCheck's checks and returns the results as plain data.
 // It prints nothing: turning results into text or JSON is the report's job.
 import { findDependencies } from './parse/index.js';
 import { lookupAll } from './registry/index.js';
@@ -41,9 +41,9 @@ function checkPackage(dep, checked, now) {
   };
 }
 
-export async function runScan(dir, { offline = false, fetchFn, now = new Date() } = {}) {
+// Checks a list of packages (from a project's files, or typed by a person or an AI).
+export async function checkPackages(deps, { offline = false, fetchFn, now = new Date() } = {}) {
   const net = fetchFn ? { fetchFn } : {};
-  const { files, deps } = findDependencies(dir);
   const toCheck = deps.filter((d) => d.fromRegistry);
 
   // 1. Ask the registries about every package. 2. Get download counts for the ones that exist.
@@ -53,20 +53,26 @@ export async function runScan(dir, { offline = false, fetchFn, now = new Date() 
     : await mapLimit(toCheck, (d, i) => (infos[i].status === 'exists' ? weeklyDownloads(d, net) : null));
   const checked = new Map(toCheck.map((d, i) => [d, { info: infos[i], downloads: downloads[i] }]));
 
-  const packages = deps.map((d) => checkPackage(d, checked.get(d), now));
-  const secrets = scanFolder(dir);
+  return deps.map((d) => checkPackage(d, checked.get(d), now));
+}
 
+// Counts the results and gives the overall verdict.
+export function summarize(packages, secrets = []) {
   const counts = { ok: 0, warn: 0, missing: 0, error: 0, skipped: 0, unchecked: 0 };
   for (const p of packages) counts[p.status]++;
   const allFindings = [...packages.flatMap((p) => p.findings), ...secrets];
   const high = allFindings.filter((f) => f.level === 'high').length;
   const medium = allFindings.filter((f) => f.level === 'medium').length;
-
   return {
-    files,
-    packages,
-    secrets,
     summary: { packages: counts, secrets: secrets.length, high, medium },
     verdict: high > 0 ? 'fail' : medium > 0 ? 'warn' : 'pass',
   };
+}
+
+// Scans a whole project folder: its dependency files and its code (for secrets).
+export async function runScan(dir, opts = {}) {
+  const { files, deps } = findDependencies(dir);
+  const packages = await checkPackages(deps, opts);
+  const secrets = scanFolder(dir);
+  return { files, packages, secrets, ...summarize(packages, secrets) };
 }

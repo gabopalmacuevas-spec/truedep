@@ -58,3 +58,20 @@ test('a clean folder passes with exit code 0', () => {
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+
+test('"check" mode: names before installing (offline)', () => {
+  const r = run('check', 'expresss', 'react', '--offline');
+  assert.equal(r.status, 0); // offline, a lookalike is only a warning
+  assert.match(r.stdout, /checking 2 packages before installing/);
+  assert.match(r.stdout, /WARN\s+\[npm\] expresss/);
+  assert.equal(run('check').status, 2);
+  assert.equal(run('check', 'not/a/valid/name').status, 2);
+});
+
+test('"hook" mode: reads a tool call on standard input', () => {
+  const input = JSON.stringify({ tool_name: 'Bash', tool_input: { command: 'ls -la' } });
+  const r = spawnSync(process.execPath, ['bin/cli.js', 'hook'], { input, encoding: 'utf8' });
+  assert.equal(r.status, 0);
+  assert.equal(r.stdout, '');
+});

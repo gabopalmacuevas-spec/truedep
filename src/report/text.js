@@ -1,4 +1,4 @@
-// Turns scan results into the human-readable report printed in the terminal.
+// Turns results into the human-readable report printed in the terminal.
 const LABELS = { ok: 'OK', warn: 'WARN', missing: 'MISSING', error: 'ERROR', skipped: 'SKIPPED', unchecked: 'UNCHECKED' };
 const VERDICTS = { fail: 'FAIL', warn: 'WARN', pass: 'PASS' };
 
@@ -6,7 +6,7 @@ function plural(n, word) {
   return `${n} ${word}${n === 1 ? '' : 's'}`;
 }
 
-function verdictLine({ verdict, summary }) {
+export function verdictLine({ verdict, summary }) {
   if (verdict === 'pass') return 'PASS: nothing risky found';
   const parts = [];
   if (summary.high) parts.push(plural(summary.high, 'high-risk problem'));
@@ -14,6 +14,30 @@ function verdictLine({ verdict, summary }) {
   return `${VERDICTS[verdict]}: ${parts.join(', ')}`;
 }
 
+export function packageLines(packages) {
+  const out = [];
+  for (const p of packages) {
+    const spec = p.spec ? ` ${p.spec}` : '';
+    const note = p.status === 'skipped' ? '  (not from a registry)' : '';
+    out.push(`  ${LABELS[p.status].padEnd(9)} [${p.ecosystem}] ${p.name}${spec}${note}`);
+    for (const f of p.findings) out.push(`              - [${f.level}] ${f.message}`);
+  }
+  return out;
+}
+
+// Report for "vibecheck check <names>".
+export function formatCheck(report) {
+  const offline = report.offline ? ' (offline: npm and PyPI were not checked)' : '';
+  return [
+    `VibeCheck ${report.version}: checking ${plural(report.packages.length, 'package')} before installing${offline}`,
+    '',
+    verdictLine(report),
+    '',
+    ...packageLines(report.packages),
+  ].join('\n');
+}
+
+// Report for scanning a project folder.
 export function formatText(report) {
   const out = [];
   out.push(`VibeCheck ${report.version}: ${report.target}`, '', verdictLine(report), '');
@@ -24,11 +48,7 @@ export function formatText(report) {
   } else {
     const offline = report.offline ? ', offline: npm and PyPI were not checked' : '';
     out.push(`Packages (from ${report.files.join(', ')}${offline})`);
-    for (const p of report.packages) {
-      const note = p.status === 'skipped' ? '  (not from a registry)' : '';
-      out.push(`  ${LABELS[p.status].padEnd(9)} [${p.ecosystem}] ${p.name} ${p.spec}${note}`);
-      for (const f of p.findings) out.push(`              - [${f.level}] ${f.message}`);
-    }
+    out.push(...packageLines(report.packages));
   }
 
   // Secrets
