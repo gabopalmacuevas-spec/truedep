@@ -2,7 +2,7 @@
 export async function fetchJson(url, { fetchFn = fetch, timeoutMs = 10000 } = {}) {
   try {
     const res = await fetchFn(url, {
-      headers: { accept: 'application/json', 'user-agent': 'vibecheck-cli/0.1' },
+      headers: { accept: 'application/json', 'user-agent': 'truedep/0.1' },
       signal: AbortSignal.timeout(timeoutMs),
     });
     if (res.status === 404) return { status: 404, data: null };

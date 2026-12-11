@@ -3,3 +3,10 @@ node_modules/
 .env
 *.tgz
 research/out/
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+*.token

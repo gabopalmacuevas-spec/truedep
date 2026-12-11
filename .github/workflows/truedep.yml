@@ -1,5 +1,5 @@
 # Runs on every push to main and every pull request:
-# 1. the test suite on Linux and Windows, 2. VibeCheck itself on the example project.
+# 1. the test suite on Linux and Windows, 2. TrueDep itself on the example project.
 name: CI
 
 on:
@@ -29,7 +29,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-      - name: Run VibeCheck on the example project (it is supposed to find problems)
+      - name: Run TrueDep on the example project (it is supposed to find problems)
         uses: ./
         with:
           path: examples/bad-project

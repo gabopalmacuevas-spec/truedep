@@ -1,4 +1,4 @@
-# Example app with a planted secret (fake value, for testing VibeCheck).
+# Example app with a planted secret (fake value, for testing TrueDep).
 import os
 
 SECRET_KEY = "django-insecure-9f8a7b6c5d4e3f2a1b0c"

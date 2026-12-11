@@ -1,4 +1,4 @@
-// Runs VibeCheck's checks and returns the results as plain data.
+// Runs TrueDep's checks and returns the results as plain data.
 // It prints nothing: turning results into text or JSON is the report's job.
 import { findDependencies } from './parse/index.js';
 import { lookupAll } from './registry/index.js';

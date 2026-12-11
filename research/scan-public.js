@@ -3,7 +3,7 @@
 //
 // Safety rules this script follows:
 //  - Per repository it downloads only two files, as plain text: package.json and requirements.txt.
-//  - Nothing is cloned, installed or run. The files are only read by VibeCheck's own parsers.
+//  - Nothing is cloned, installed or run. The files are only read by TrueDep's own parsers.
 //  - GitHub is searched slowly (one search every 7 seconds) to stay inside its free limits.
 //  - Results stay on this computer in research/out/ (ignored by git). Repos get anonymous ids.
 //
@@ -17,7 +17,7 @@ import { runScan } from '../src/scan.js';
 const { values } = parseArgs({ options: { max: { type: 'string', default: '40' } } });
 const MAX = Math.min(Math.max(Number.parseInt(values.max, 10) || 40, 1), 50);
 
-const UA = 'vibecheck-research';
+const UA = 'truedep-research';
 const OUT = fileURLToPath(new URL('./out/', import.meta.url));
 const MAX_FILE_BYTES = 200_000;
 const SINCE = new Date(Date.now() - 180 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
@@ -126,7 +126,7 @@ for (const cand of candidates) {
 }
 console.log(`  ${repos.length} repos had a dependency file (${tried} checked).`);
 
-// ---- Step 3: run VibeCheck on each downloaded folder ----
+// ---- Step 3: run TrueDep on each downloaded folder ----
 console.log('\nStep 3/3: checking the packages against npm and PyPI...');
 const results = [];
 for (const repo of repos) {
@@ -171,7 +171,7 @@ const rows = [
   ['PASS (nothing found)', verdicts.pass],
 ];
 const today = new Date().toISOString().slice(0, 10);
-const summary = `# VibeCheck research scan (${today})
+const summary = `# TrueDep research scan (${today})
 
 Read-only scan of ${n} public GitHub repositories whose README or topics say they were built with AI tools.
 Searches used: ${QUERIES.map((q) => `\`${q}\``).join(', ')} (non-forks, updated since ${SINCE}).

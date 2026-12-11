@@ -35,7 +35,7 @@ const fetchFn = fakeFetch({
 
 // Makes a throwaway project folder, runs fn on it, then deletes it.
 async function withProject(fn) {
-  const dir = mkdtempSync(join(tmpdir(), 'vibecheck-'));
+  const dir = mkdtempSync(join(tmpdir(), 'truedep-'));
   try {
     const deps = { express: '^4.19.2', expresss: '^1.0.0', 'ghost-pkg-xyz': '^1.0.0' };
     writeFileSync(join(dir, 'package.json'), JSON.stringify({ dependencies: deps }));
@@ -73,7 +73,7 @@ test('formatText: verdict on top, statuses and summary below', async () => {
     const result = await runScan(dir, { fetchFn, now: NOW });
     const text = formatText({ version: '0.1.0', target: 'demo', offline: false, ...result });
     const lines = text.split('\n');
-    assert.equal(lines[0], 'VibeCheck 0.1.0: demo');
+    assert.equal(lines[0], 'TrueDep 0.1.0: demo');
     assert.equal(lines[2], 'FAIL: 2 high-risk problems, 1 warning');
     assert.match(text, /MISSING\s+\[npm\] ghost-pkg-xyz/);
     assert.match(text, /No secrets found\./);

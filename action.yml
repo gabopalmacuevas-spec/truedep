@@ -1,4 +1,4 @@
-name: VibeCheck
+name: TrueDep
 description: Catch made-up packages, lookalike packages and leaked secrets in AI-written code.
 branding:
   icon: shield
@@ -18,7 +18,7 @@ inputs:
 runs:
   using: composite
   steps:
-    - name: Run VibeCheck
+    - name: Run TrueDep
       shell: bash
       # Inputs are passed as environment variables, never pasted into the script,
       # so a strange folder name cannot inject shell commands.
@@ -28,15 +28,15 @@ runs:
         VC_OFFLINE: ${{ inputs.offline }}
       run: |
         if ! node -e "process.exit(Number(process.versions.node.split('.')[0]) >= 20 ? 0 : 1)" 2>/dev/null; then
-          echo "VibeCheck needs Node.js 20 or newer. Add actions/setup-node before this step."
+          echo "TrueDep needs Node.js 20 or newer. Add actions/setup-node before this step."
           exit 2
         fi
         args=("$VC_PATH" --fail-on "$VC_FAIL_ON")
         if [ "$VC_OFFLINE" = "true" ]; then args+=(--offline); fi
-        report="$RUNNER_TEMP/vibecheck-report.txt"
+        report="$RUNNER_TEMP/truedep-report.txt"
         set +e
         node "$GITHUB_ACTION_PATH/bin/cli.js" "${args[@]}" | tee "$report"
         code=${PIPESTATUS[0]}
         set -e
-        { echo '## VibeCheck report'; echo '```'; cat "$report"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+        { echo '## TrueDep report'; echo '```'; cat "$report"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
         exit "$code"

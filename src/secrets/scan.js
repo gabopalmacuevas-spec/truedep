@@ -24,7 +24,7 @@ export function listFiles(dir, out = []) {
   return out;
 }
 
-// "AKIAIOSFODNN7EXAMPLE" -> "AKIA****************": enough to find it, not enough to use it.  vibecheck:ignore
+// "AKIAIOSFODNN7EXAMPLE" -> "AKIA****************": enough to find it, not enough to use it.  truedep:ignore
 export function mask(secret) {
   const keep = Math.min(4, Math.floor(secret.length / 4));
   return secret.slice(0, keep) + '*'.repeat(Math.min(secret.length - keep, 16));
@@ -33,7 +33,7 @@ export function mask(secret) {
 export function scanText(text, file = '') {
   const findings = [];
   text.split(/\r?\n/).forEach((line, i) => {
-    if (line.includes('vibecheck:ignore')) return; // lets people silence a line on purpose
+    if (line.includes('truedep:ignore')) return; // lets people silence a line on purpose
     let specificHit = false;
     for (const rule of RULES) {
       if (rule.generic && specificHit) continue;

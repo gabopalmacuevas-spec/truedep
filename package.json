@@ -1,16 +1,47 @@
 {
-  "name": "vibecheck-cli",
+  "name": "truedep",
   "version": "0.1.0",
   "description": "Catch made-up packages, lookalike packages and leaked secrets in AI-written code.",
   "type": "module",
-  "bin": { "vibecheck": "bin/cli.js" },
-  "files": ["bin/", "src/", "data/"],
-  "engines": { "node": ">=20" },
-  "keywords": ["security", "slopsquatting", "typosquatting", "supply-chain", "hallucination", "npm", "pypi", "secrets", "ai", "cli"],
+  "bin": {
+    "truedep": "bin/cli.js"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "data/"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "security",
+    "slopsquatting",
+    "typosquatting",
+    "supply-chain",
+    "hallucination",
+    "npm",
+    "pypi",
+    "secrets",
+    "ai",
+    "cli",
+    "dependency",
+    "scanner",
+    "llm"
+  ],
   "scripts": {
     "test": "node --test",
     "update-popular": "node scripts/update-popular.js"
   },
   "license": "MIT",
-  "private": true
+  "author": "PLACEHOLDER: Palma <your-email@example.com> (replace before publishing)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gabopalmacuevas-spec/truedep.git"
+  },
+  "homepage": "https://github.com/gabopalmacuevas-spec/truedep#readme",
+  "bugs": {
+    "url": "https://github.com/gabopalmacuevas-spec/truedep/issues"
+  }
 }
+

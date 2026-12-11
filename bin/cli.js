@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The "vibecheck" command: reads the options, runs the right mode, prints the report, sets the exit code.
+// The "truedep" command: reads the options, runs the right mode, prints the report, sets the exit code.
 import { readFileSync, existsSync, statSync } from 'node:fs';
 import { resolve, relative } from 'node:path';
 import { parseArgs } from 'node:util';
@@ -11,9 +11,9 @@ import { formatText, formatCheck } from '../src/report/text.js';
 const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 
 const HELP = `Usage:
-  vibecheck [folder] [options]      scan a project folder (default: the current folder)
-  vibecheck check <package...>      check package names BEFORE installing them
-  vibecheck hook                    Claude Code hook: reads a tool call on standard input (see README)
+  truedep [folder] [options]      scan a project folder (default: the current folder)
+  truedep check <package...>      check package names BEFORE installing them
+  truedep hook                    Claude Code hook: reads a tool call on standard input (see README)
 
 Checks for made-up or suspicious packages and for leaked secrets.
 
@@ -29,13 +29,13 @@ Exit codes:
   0  no problems at the --fail-on level
   1  problems found at the --fail-on level
   2  bad input (unknown option, folder not found, broken package.json)
-     ("vibecheck hook" uses 2 to tell Claude Code to block the command)
+     ("truedep hook" uses 2 to tell Claude Code to block the command)
 
-Silence a line on purpose by adding the comment: vibecheck:ignore`;
+Silence a line on purpose by adding the comment: truedep:ignore`;
 
 function usageError(message) {
-  console.error(`VibeCheck: ${message}`);
-  console.error('Run "vibecheck --help" for usage.');
+  console.error(`TrueDep: ${message}`);
+  console.error('Run "truedep --help" for usage.');
   process.exit(2);
 }
 
@@ -77,10 +77,10 @@ if (positionals[0] === 'hook') {
 } else if (positionals[0] === 'check') {
   // ---- Mode 2: check names before installing ----
   const specs = positionals.slice(1);
-  if (specs.length === 0) usageError('give at least one package name, for example: vibecheck check expresss');
+  if (specs.length === 0) usageError('give at least one package name, for example: truedep check expresss');
   const deps = specs.map((spec) => packageFromSpec(spec, opts.pypi ? 'pypi' : 'npm') ?? usageError(`"${spec}" is not a package name`));
   const packages = await checkPackages(deps, { offline });
-  const report = { tool: 'vibecheck', version: pkg.version, mode: 'check', offline, packages, ...summarize(packages) };
+  const report = { tool: 'truedep', version: pkg.version, mode: 'check', offline, packages, ...summarize(packages) };
   console.log(opts.json ? JSON.stringify(report, null, 2) : formatCheck(report));
   process.exitCode = shouldFail(report.summary) ? 1 : 0;
 } else {
@@ -96,7 +96,7 @@ if (positionals[0] === 'hook') {
     usageError(err.message);
   }
   const report = {
-    tool: 'vibecheck',
+    tool: 'truedep',
     version: pkg.version,
     target: relative(process.cwd(), target).replaceAll('\\', '/') || '.',
     offline,

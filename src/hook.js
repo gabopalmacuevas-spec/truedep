@@ -1,7 +1,7 @@
 // Claude Code "PreToolUse" hook. Before Claude runs a shell command, Claude Code sends this program
 // a description of the command on standard input. If the command installs a high-risk package,
 // we exit with code 2: Claude Code then blocks the command and shows Claude our explanation.
-// Anything else (no install, network trouble, a bug in VibeCheck) lets the command through.
+// Anything else (no install, network trouble, a bug in TrueDep) lets the command through.
 import { readFileSync } from 'node:fs';
 import { packagesInCommand } from './install-command.js';
 import { checkPackages } from './scan.js';
@@ -27,11 +27,11 @@ export async function runHook({ input, fetchFn, now, writeError = (text) => proc
       ...p.findings.map((f) => `    ${f.message}`),
     ]);
     writeError(
-      `VibeCheck blocked this command because:\n${reasons.join('\n')}\n` +
+      `TrueDep blocked this command because:\n${reasons.join('\n')}\n` +
         'Check the package name. If it really is the right package, ask the user to confirm and install it themselves.\n',
     );
     return 2;
   } catch {
-    return 0; // never block someone's work because of a problem inside VibeCheck
+    return 0; // never block someone's work because of a problem inside TrueDep
   }
 }

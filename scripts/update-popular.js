@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Downloads lists of the most popular npm and PyPI packages into the data/ folder.
-// VibeCheck compares every dependency against these lists to catch lookalike names.
+// TrueDep compares every dependency against these lists to catch lookalike names.
 // Run it with: npm run update-popular
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { normalizePypiName } from '../src/parse/requirements.js';
@@ -12,7 +12,7 @@ const NPM_SOURCE = 'https://cdn.jsdelivr.net/npm/npm-high-impact@1.14.0/lib/top-
 const PYPI_SOURCE = 'https://hugovk.dev/top-pypi-packages/top-pypi-packages-30-days.min.json';
 
 async function download(url) {
-  const res = await fetch(url, { headers: { 'user-agent': 'vibecheck-cli/0.1' } });
+  const res = await fetch(url, { headers: { 'user-agent': 'truedep/0.1' } });
   if (!res.ok) throw new Error(`${url} -> HTTP ${res.status}`);
   return res.text();
 }

@@ -1,4 +1,4 @@
-# Example project with planted mistakes (for testing VibeCheck)
+# Example project with planted mistakes (for testing TrueDep)
 requests==2.31.0
 reqeusts==2.31.0          # lookalike of "requests"
 Django>=4.2,<5.0

@@ -1,4 +1,4 @@
-// Example config with planted secrets (fake values, for testing VibeCheck).
+// Example config with planted secrets (fake values, for testing TrueDep).
 export const config = {
   awsAccessKeyId: 'AKIAIOSFODNN7EXAMPLE', // AWS's own documentation example key
   databaseUrl: 'postgres://admin:S3cretPass99@db.example.com:5432/app',

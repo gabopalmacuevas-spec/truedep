@@ -4,7 +4,7 @@
       {
         "matcher": "Bash|PowerShell",
         "hooks": [
-          { "type": "command", "command": "vibecheck hook" }
+          { "type": "command", "command": "truedep hook" }
         ]
       }
     ]

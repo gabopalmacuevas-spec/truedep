@@ -25,11 +25,11 @@ export function packageLines(packages) {
   return out;
 }
 
-// Report for "vibecheck check <names>".
+// Report for "truedep check <names>".
 export function formatCheck(report) {
   const offline = report.offline ? ' (offline: npm and PyPI were not checked)' : '';
   return [
-    `VibeCheck ${report.version}: checking ${plural(report.packages.length, 'package')} before installing${offline}`,
+    `TrueDep ${report.version}: checking ${plural(report.packages.length, 'package')} before installing${offline}`,
     '',
     verdictLine(report),
     '',
@@ -40,7 +40,7 @@ export function formatCheck(report) {
 // Report for scanning a project folder.
 export function formatText(report) {
   const out = [];
-  out.push(`VibeCheck ${report.version}: ${report.target}`, '', verdictLine(report), '');
+  out.push(`TrueDep ${report.version}: ${report.target}`, '', verdictLine(report), '');
 
   // Packages
   if (report.files.length === 0) {

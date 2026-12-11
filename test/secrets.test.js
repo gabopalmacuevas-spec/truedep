@@ -30,12 +30,12 @@ test('finds each kind of provider key', () => {
 });
 
 test('finds private keys and database URLs with passwords', () => {
-  assert.deepEqual(ids(scanText('-----BEGIN RSA PRIVATE KEY-----')), ['private-key']);  // vibecheck:ignore
-  assert.deepEqual(ids(scanText('DB = "postgres://admin:S3cretPass99@db.host:5432/app"')), ['database-url']);  // vibecheck:ignore
+  assert.deepEqual(ids(scanText('-----BEGIN RSA PRIVATE KEY-----')), ['private-key']);  // truedep:ignore
+  assert.deepEqual(ids(scanText('DB = "postgres://admin:S3cretPass99@db.host:5432/app"')), ['database-url']);  // truedep:ignore
 });
 
 test('finds generic passwords and KEY=value lines', () => {
-  assert.deepEqual(ids(scanText('password: "hunter2hunter2"')), ['generic-secret']);  // vibecheck:ignore
+  assert.deepEqual(ids(scanText('password: "hunter2hunter2"')), ['generic-secret']);  // truedep:ignore
   assert.deepEqual(ids(scanText('API_TOKEN=abc123def456ghi789')), ['env-secret']);
 });
 
@@ -51,8 +51,8 @@ test('ignores placeholders and values read from the environment', () => {
   assert.deepEqual(scanText(text), []);
 });
 
-test('a line with vibecheck:ignore is skipped', () => {
-  assert.deepEqual(scanText(`const k = "${FAKE.aws}"; // vibecheck:ignore`), []);
+test('a line with truedep:ignore is skipped', () => {
+  assert.deepEqual(scanText(`const k = "${FAKE.aws}"; // truedep:ignore`), []);
 });
 
 test('reports the right line and never the full secret', () => {
@@ -79,7 +79,7 @@ test('scanFolder: finds the planted secrets in the example project', () => {
 });
 
 test('scanFolder: skips node_modules, and .env must be in .gitignore', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'vibecheck-'));
+  const dir = mkdtempSync(join(tmpdir(), 'truedep-'));
   try {
     mkdirSync(join(dir, 'node_modules'));
     writeFileSync(join(dir, 'node_modules', 'lib.js'), `const k = "${FAKE.aws}";`);
