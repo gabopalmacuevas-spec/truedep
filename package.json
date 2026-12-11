@@ -34,7 +34,7 @@
     "update-popular": "node scripts/update-popular.js"
   },
   "license": "MIT",
-  "author": "PLACEHOLDER: Palma <your-email@example.com> (replace before publishing)",
+  "author": "gabopalmacuevas-spec",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/gabopalmacuevas-spec/truedep.git"
